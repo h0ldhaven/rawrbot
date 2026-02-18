@@ -7,12 +7,13 @@
   "version": "1.0.0",
   "main": "build/index.js",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
-    "deploy": "ts-node-dev --transpile-only src/scripts/deploy-commands.ts",
-    "build": "npm run type-check && npm run esbuild",
+    "generate-indexes": "ts-node src/utils/indexManager/generateIndexes.ts",
     "type-check": "tsc --project tsconfig.json --noEmit",
-    "esbuild": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --minify --outfile=build/bot.js",
     "lint": "eslint src/**/*.{ts,js}",
+    "esbuild": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --minify --outfile=build/bot.js",
+    "build": "npm run generate-indexes && npm run type-check && npm run esbuild",
+    "deploy": "ts-node-dev --transpile-only src/scripts/deploy-commands.ts",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "start": "node build/index.js"
   },
   "type": "commonjs",
