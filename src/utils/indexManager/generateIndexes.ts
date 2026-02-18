@@ -1,10 +1,6 @@
 import fs from "fs";
 import path from "path";
 
-/**
- * Liste des dossiers à indexer
- * clé = nom du dossier, valeur = chemin relatif depuis ce script
- */
 const directories = [
   { name: "commands", path: path.resolve(__dirname, "..", "..", "commands") },
   { name: "events", path: path.resolve(__dirname, "..", "..", "events") },
@@ -27,7 +23,15 @@ directories.forEach(dir => {
     return `export { default as ${name} } from "./${name}";`;
   });
 
-  fs.writeFileSync(indexPath, exportsLines.join("\n") + "\n");
+  const newContent = exportsLines.join("\n") + "\n";
 
-  console.log(`✅ Index généré pour ${dir.name} (${files.length} fichiers)`);
+  // On vérifie si le fichier existe déjà et si le contenu a changé
+  const oldContent = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : null;
+  if (oldContent === newContent) {
+    console.log(`⏩ Index inchangé pour ${dir.name}, pas d'écriture nécessaire`);
+    return;
+  }
+
+  fs.writeFileSync(indexPath, newContent);
+  console.log(`✅ Index mis à jour pour ${dir.name} (${files.length} fichiers)`);
 });
